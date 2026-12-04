@@ -2,151 +2,138 @@
 
 [English](README.md) | [中文](README_zh.md)
 
-**Authors:** Yuan-Ming Li<sup>1</sup>, Xinyu Li<sup>1</sup>, Yu-Ming Tang<sup>2</sup>, Zehan Wang<sup>3</sup>, Bowen Ping<sup>4</sup>, Wei-Jin Huang<sup>1</sup>, Kun-Yu Lin<sup>5</sup>, Wei-Shi Zheng<sup>1</sup>
+Yuan-Ming Li<sup>1</sup>, Xinyu Li<sup>1</sup>, Yu-Ming Tang<sup>2</sup>, Zehan Wang<sup>3</sup>, Bowen Ping<sup>4</sup>, Wei-Jin Huang<sup>1</sup>, Kun-Yu Lin<sup>5</sup>, Wei-Shi Zheng<sup>1</sup>
 
 <sup>1</sup>Sun Yat-sen University &nbsp; <sup>2</sup>DeepCybo &nbsp; <sup>3</sup>Zhejiang University &nbsp; <sup>4</sup>Xi'an Jiaotong University &nbsp; <sup>5</sup>Nanyang Technological University
 
----
+[Paper (arXiv, Coming Soon)](#) | [Models (Coming Soon)](#-model-zoo)
 
-## Overview
+## 📢 News
+- [2026/12/04] We release the core training, evaluation, and Shared-Prefix Fan-Out Serving codebase for **VideoPRR** (supporting both **Qwen2.5-VL-7B** and **Qwen3.5-9B**).
+- [Coming Soon] Pretrained checkpoints for **VideoPRR (7B)** and **VideoPRR (9B)** will be released on HuggingFace.
 
-Generative video reward models (VideoGRMs) typically reason about and score multiple evaluation rubrics (e.g., *visual quality*, *text-to-video alignment*, and *physical/common-sense consistency*) serially inside a single autoregressive chain-of-thought (CoT). We show that this serial design introduces inherent cross-rubric bias—permuting rubrics alters predictions, perturbing an earlier score shifts downstream judgments, and even training across all rubric orders fails to eliminate the dependence.
+## 👀 Overview
 
-**VideoPRR** (**Parallel Rubric Reasoning**) addresses this by sharing perceptual evidence and model parameters across rubrics while isolating each rubric's generated reasoning trajectory:
+Rather than proposing a complicated new architecture, this paper revisits a basic design choice in generative video reward modeling: *must multiple evaluation rubrics be reasoned about and scored serially within a single autoregressive chain?* Through controlled diagnostic probes (rubric-order permutations, single-score rollout interventions, and matched fixed- vs. all-order structured-CoT training), we reveal that serial rubric evaluation introduces inherent cross-rubric bias that even all-order training fails to remove.
+
+To address this, we introduce **VideoPRR** (**Parallel Rubric Reasoning**), which shares visual evidence and model parameters across rubrics while isolating each rubric's generated reasoning trajectory:
 
 $$p(\{y_r\}_{r \in \mathcal{R}} \mid x) = \prod_{r \in \mathcal{R}} p(y_r \mid x, r)$$
 
-- **Stage 1 — Rubric-Isolated SFT:** Decomposes each multi-rubric annotated video into $K$ single-rubric training instances $\{(x, r, y_r^\star)\}_{r \in \mathcal{R}}$ trained on one shared multimodal model.
-- **Stage 2 — Joint Group-Relative Policy Optimization (Joint-GRPO):** Samples $G$ independent rollouts per rubric branch, couples them solely through a graded multi-rubric joint reward plus branch-local format reward, and updates the shared policy with memory-bounded sequential three-branch backward passes.
-- **Shared-Prefix Fan-Out Serving:** Encodes the video and prefills the shared video–prompt prefix once into read-only paged KV blocks (vLLM) or forked prefix KV states (HF), then fans out the $K$ rubric branches in parallel.
+VideoPRR is trained via **Rubric-Isolated SFT (Stage-1)** and **Joint Group-Relative Policy Optimization (Stage-2)**, and served with **Shared-Prefix Fan-Out Serving** that encodes each video and prefills the shared prefix once before fanning out parallel rubric branches.
 
----
+<p align="center">
+  <img src="assets/teaser.png" alt="Serial vs Parallel Rubric Reasoning" width="95%">
+</p>
 
-## Main Results
+## 🏠 Model Zoo
 
-### In-Domain (`VideoScore-Bench-v2`) & Out-of-Domain Benchmarks
+| Stage | Qwen2.5-VL-7B | Qwen3.5-9B |
+|---|---|---|
+| Base Model | [🤗 Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) | [🤗 Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) |
+| Stage-1 (`VideoPRR-SFT`) | 🤗 HuggingFace Link (Coming Soon) | 🤗 HuggingFace Link (Coming Soon) |
+| Stage-2 (`VideoPRR-GRPO`) | 🤗 HuggingFace Link (Coming Soon) | 🤗 HuggingFace Link (Coming Soon) |
 
-| Model | Backbone | ID Acc. (%) | ID Relaxed (%) | ID PLCC | OOD Avg. | VideoGen | T2VQA | MJ-Bench | VideoPhy2 |
+## 🏆 Main Results
+
+Comparison on in-domain **VideoScore-Bench-v2** and four out-of-domain benchmarks (**VideoGen-RewardBench**, **T2VQA-DB**, **MJ-Bench-Video**, **VideoPhy2**):
+
+| Model | Backbone | ID Acc. | ID Relaxed | ID PLCC | OOD Avg. | VideoGen | T2VQA | MJ-Bench | VideoPhy2 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | VideoScore2 (Report) | Qwen2.5-VL-7B | 44.35 | 90.78 | 60.37 | 50.37 | 51.53 | 50.60 | 65.77 | 33.58 |
 | **VideoPRR-SFT (7B)** | Qwen2.5-VL-7B | 43.47 | 89.60 | 58.34 | 53.46 | 56.45 | 57.52 | 68.53 | 31.35 |
 | **VideoPRR-GRPO (7B)** | Qwen2.5-VL-7B | **49.93** | **92.93** | **66.81** | **54.49** | **59.64** | 54.23 | **69.40** | 34.67 |
 | **VideoPRR-GRPO (9B)** | Qwen3.5-9B | **52.20** | **95.00** | **71.02** | **58.56** | **61.51** | **63.56** | **71.98** | **37.18** |
 
-### Serving Efficiency (Single NVIDIA H20, vLLM)
+## 📂 Repository Structure
 
-- Shared-Prefix Fan-Out raises VideoPRR throughput at 16 in-flight videos from **1.711** to **2.915 videos/s** (**+70.4%**) and lowers p50 latency from **8.87 s** to **5.15 s**.
-- At matched ~2.2 videos/s throughput, VideoPRR cuts p50 latency by **4.0×** compared to optimized serial VideoScore2 (**1.72 s** vs. **6.84 s**).
-
----
-
-## Repository Structure
+Training pipelines for **Qwen2.5-VL-7B** and **Qwen3.5-9B** are organized into two separate folders (`train_qwen25/` and `train_qwen35/`):
 
 ```text
 VideoPRR/
-├── README.md                              # English documentation
-├── README_zh.md                           # Chinese documentation
+├── assets/                                # Figures for documentation
 ├── videoprr/                              # Shared core protocols, reward utilities & base GRPO trainer
 │   ├── prompts.py                         # Rubric definitions, branch prompt/response builders & parsers
-│   ├── joint_utils.py                     # Graded joint reward, format reward & branch advantage computation
+│   ├── joint_utils.py                     # Graded joint reward, format reward & branch-normalized advantage
 │   └── grpo_base.py                       # Base multimodal GRPO trainer
-├── train_qwen25/                          # Qwen2.5-VL-7B training (SFT + Joint-GRPO)
-│   ├── configs/
-│   │   ├── sft_qwen25_branch.yaml         # LLaMA-Factory Branch-SFT config (lr=5e-5, ZeRO-3)
-│   │   ├── ds_zero3_sft.json              # DeepSpeed ZeRO-3 config for SFT
-│   │   └── ds_zero3_grpo.json             # DeepSpeed ZeRO-3 config for GRPO
-│   ├── data/
-│   │   ├── prepare_branch_sft_data.py     # Convert VideoFeedback2 SFT JSON into 3-rubric branch data
-│   │   └── prepare_branch_grpo_data.py    # Convert VideoFeedback2 RL JSON into 3-branch GRPO manifest
-│   ├── joint_branch_grpo_trainer.py       # Memory-bounded Joint-GRPO trainer for Qwen2.5-VL
-│   ├── train_joint_branch_grpo.py         # Qwen2.5-VL Joint-GRPO entry point
-│   ├── scripts/
-│   │   ├── run_sft_qwen25.sh              # Launch Stage 1 SFT (8 GPUs)
-│   │   └── run_grpo_qwen25.sh             # Launch Stage 2 Joint-GRPO (4x8 GPUs)
+├── train_qwen25/                          # Qwen2.5-VL-7B training (Stage-1 SFT + Stage-2 Joint-GRPO)
+│   ├── configs/                           # LLaMA-Factory YAML & DeepSpeed ZeRO-3 configs
+│   ├── data/                              # Branch-SFT & Branch-GRPO data preparation scripts
+│   ├── joint_branch_grpo_trainer.py
+│   ├── train_joint_branch_grpo.py
+│   ├── scripts/                           # run_sft_qwen25.sh & run_grpo_qwen25.sh
 │   └── requirements.txt
-├── train_qwen35/                          # Qwen3.5-9B training (FSDP2 SFT + ZeRO-2 Joint-GRPO)
-│   ├── configs/
-│   │   ├── sft_qwen35_branch.yaml         # LLaMA-Factory Branch-SFT config (qwen3_5_nothink, lr=1e-5)
-│   │   ├── fsdp2_config.yaml              # Accelerate FSDP2 config
-│   │   └── ds_zero2_grpo.json             # DeepSpeed ZeRO-2 config (non-overlapping BF16 reductions)
+├── train_qwen35/                          # Qwen3.5-9B training (Stage-1 FSDP2 SFT + Stage-2 ZeRO-2 GRPO)
+│   ├── configs/                           # LLaMA-Factory YAML, FSDP2 & DeepSpeed ZeRO-2 configs
 │   ├── branch_protocol.py                 # Qwen3.5 SFT chat template & matched video preprocessing
 │   ├── materialize_full_checkpoint.py     # Merge frozen base vision weights into FSDP2 checkpoints
-│   ├── qwen35_joint_branch_grpo_trainer.py# Joint-GRPO trainer backend for Qwen3.5
-│   ├── train_qwen35_joint_branch_grpo.py  # Qwen3.5 Joint-GRPO entry point
-│   ├── scripts/
-│   │   ├── run_sft_qwen35.sh              # Launch Stage 1 FSDP2 SFT + checkpoint materialization
-│   │   └── run_grpo_qwen35.sh             # Launch Stage 2 Joint-GRPO (4x8 GPUs)
+│   ├── qwen35_joint_branch_grpo_trainer.py
+│   ├── train_qwen35_joint_branch_grpo.py
+│   ├── scripts/                           # run_sft_qwen35.sh & run_grpo_qwen35.sh
 │   └── requirements.txt
-├── eval/                                  # Evaluation on VideoScore-Bench-v2 (Qwen2.5-VL & Qwen3.5)
-│   ├── evaluate_videoscorebench.py
-│   ├── summarize_eval.py
-│   └── run_eval.sh
+├── eval/                                  # Unified evaluation for Qwen2.5-VL & Qwen3.5 on VideoScore-Bench-v2
 └── serving/                               # Shared-Prefix Fan-Out Serving (vLLM + HF KV Fork)
-    ├── grouped_request.py                 # Parent-child grouped execution & cascaded cancellation
-    ├── vllm_patches.py                    # vLLM runtime compatibility patches
-    ├── native_vllm_runner.py              # Native vLLM batch runner
-    ├── async_vllm_runner.py               # Continuous-batching vLLM Shared-Prefix Fan-Out runner
-    ├── hf_fanout/                         # HF visual-feature reuse & shared-prefix KV fork modules
-    └── run_serving_benchmark.sh
 ```
 
----
+## ⛰️ Get Started
 
-## Installation
+### Build Environment
 
-We recommend separate environments for **Qwen2.5-VL-7B** and **Qwen3.5-9B** due to different `transformers` / `trl` versions.
+We recommend creating separate conda environments for **Qwen2.5-VL-7B** and **Qwen3.5-9B** because they require different `transformers` and `trl` versions.
 
-### 1. Qwen2.5-VL-7B Environment (Python 3.10)
+#### Option 1: Qwen2.5-VL-7B Environment (Python 3.10)
 
 ```bash
 conda create -n videoprr-qwen25 python=3.10 -y
 conda activate videoprr-qwen25
 pip install -r train_qwen25/requirements.txt
-# Install LLaMA-Factory for Stage 1 SFT:
+# Install LLaMA-Factory for Stage-1 SFT
 pip install llamafactory
 ```
 
-### 2. Qwen3.5-9B Environment (Python 3.11)
+#### Option 2: Qwen3.5-9B Environment (Python 3.11)
 
 ```bash
 conda create -n videoprr-qwen35 python=3.11 -y
 conda activate videoprr-qwen35
 pip install -r train_qwen35/requirements.txt
-# Clone and install LLaMA-Factory (with Qwen3.5 template support) for Stage 1 FSDP2 SFT:
+# Install LLaMA-Factory with Qwen3.5 template support for Stage-1 FSDP2 SFT:
 # git clone https://github.com/hiyouga/LLaMA-Factory.git && pip install -e LLaMA-Factory
-# Optional fast GatedDeltaNet kernels for Stage 2 GRPO:
+# (Optional, recommended for Stage-2 GRPO) Fast GatedDeltaNet kernels:
 # pip install fla-core==0.5.2 flash-linear-attention==0.5.2 causal-conv1d==1.7.0
 ```
 
----
+### Prepare the VideoFeedback2 Dataset
 
-## Data Preparation
+Download the **VideoFeedback2** dataset (`data_27k_train_SFT.json`, `data_27k_train_RL.json`, `data_27k_test (VideoScoreBench-v2).json`, and video files) from [🤗 TIGER-Lab/VideoFeedback2](https://huggingface.co/datasets/TIGER-Lab/VideoFeedback2).
 
-Download the **VideoFeedback2** dataset (SFT split `data_27k_train_SFT.json`, RL split `data_27k_train_RL.json`, benchmark `data_27k_test (VideoScoreBench-v2).json`, and video files) from [VideoScore2](https://huggingface.co/datasets/TIGER-Lab/VideoFeedback2).
+### Prepare Rubric-Isolated SFT and Joint-GRPO Data
 
 Both Qwen2.5-VL-7B and Qwen3.5-9B share the exact same prepared SFT and GRPO datasets:
 
 ```bash
-# 1. Prepare Rubric-Isolated Branch-SFT data (ShareGPT format + dataset_info.json)
+# 1️⃣ Prepare Rubric-Isolated Branch-SFT data (ShareGPT format + dataset_info.json)
 python3 train_qwen25/data/prepare_branch_sft_data.py \
-  --source /path/to/VideoFeedback2/data_27k_train_SFT.json \
-  --video-dir /path/to/VideoFeedback2/videos_27k/all_videos \
+  --source /PATH/TO/VideoFeedback2/data_27k_train_SFT.json \
+  --video-dir /PATH/TO/VideoFeedback2/videos_27k/all_videos \
   --output-dir ./data/branch_sft
 
-# 2. Prepare 3-Branch Joint-GRPO manifest
+# 2️⃣ Prepare 3-Branch Joint-GRPO manifest
 python3 train_qwen25/data/prepare_branch_grpo_data.py \
-  --source /path/to/VideoFeedback2/data_27k_train_RL.json \
-  --video-root /path/to/VideoFeedback2/videos_27k/all_videos \
+  --source /PATH/TO/VideoFeedback2/data_27k_train_RL.json \
+  --video-root /PATH/TO/VideoFeedback2/videos_27k/all_videos \
   --output ./data/branch_grpo/data_27k_train_RL_joint_branch.json
 ```
 
----
+## 🔥 Training
 
-## Training
+You can train your own VideoPRR models using the scripts below. Remember to replace placeholder paths with the actual paths to your datasets and pretrained models.
 
-### A. Qwen2.5-VL-7B (`train_qwen25/`)
+### Qwen2.5-VL-7B (`train_qwen25/`)
 
-**Stage 1 — Rubric-Isolated SFT (8 GPUs, DeepSpeed ZeRO-3, `lr=5e-5`, 2 epochs):**
+#### Stage-1: Rubric-Isolated SFT
+
+In Stage-1, we unpack each multi-rubric training video into three single-rubric instances and fine-tune the language model (with frozen vision tower and projector, DeepSpeed ZeRO-3, `lr=5e-5`, 2 epochs, 8 GPUs):
 
 ```bash
 MODEL_PATH=Qwen/Qwen2.5-VL-7B-Instruct \
@@ -156,14 +143,14 @@ NPROC_PER_NODE=8 \
 bash train_qwen25/scripts/run_sft_qwen25.sh
 ```
 
-**Stage 2 — Joint-GRPO (4×8 GPUs, DeepSpeed ZeRO-3, `G=8`, `lr=2e-6`, `beta=0.04`):**
+#### Stage-2: Joint-GRPO
 
-Run on each node (`NODE_RANK=0,1,2,3`):
+In Stage-2, we sample $G=8$ independent rollouts per rubric branch, couple them through the graded multi-rubric joint reward and branch-local format reward, and optimize the shared policy (`4×8` GPUs, DeepSpeed ZeRO-3, `lr=2e-6`, `beta=0.04`). Run on each node (`NODE_RANK=0,1,2,3`):
 
 ```bash
 MODEL_PATH=./checkpoints/videoprr-qwen25-7b-sft \
 DATA_PATH=./data/branch_grpo/data_27k_train_RL_joint_branch.json \
-MEDIA_ROOT=/path/to/VideoFeedback2/videos_27k/all_videos \
+MEDIA_ROOT=/PATH/TO/VideoFeedback2/videos_27k/all_videos \
 OUTPUT_DIR=./checkpoints/videoprr-qwen25-7b-grpo \
 NNODES=4 NODE_RANK=0 NPROC_PER_NODE=8 \
 MASTER_ADDR=<MASTER_IP> MASTER_PORT=29500 \
@@ -172,71 +159,69 @@ bash train_qwen25/scripts/run_grpo_qwen25.sh
 
 ---
 
-### B. Qwen3.5-9B (`train_qwen35/`)
+### Qwen3.5-9B (`train_qwen35/`)
 
-**Stage 1 — Rubric-Isolated SFT (8 GPUs, Accelerate FSDP2, `lr=1e-5`, 2 epochs):**
+**NOTE**: Under Transformers 5.x + DeepSpeed ZeRO-3, `zero.init()` drops Qwen3.5 language-model weights. Therefore, Stage-1 uses **Accelerate FSDP2** (`lr=1e-5`) and Stage-2 uses **DeepSpeed ZeRO-2** with non-overlapping BF16 gradient reductions. Because frozen vision weights are omitted from the FSDP2 trainable state dict, `run_sft_qwen35.sh` automatically runs `materialize_full_checkpoint.py` after Stage-1 to produce a standard `from_pretrained`-ready checkpoint.
 
-> Note: Since frozen vision weights are omitted from the FSDP2 trainable state dict, `run_sft_qwen35.sh` automatically runs `materialize_full_checkpoint.py` after training to merge the base vision weights into a standard `from_pretrained`-ready checkpoint.
+#### Stage-1: Rubric-Isolated SFT (FSDP2)
 
 ```bash
 BASE_MODEL=Qwen/Qwen3.5-9B \
-LLAMAFACTORY_TRAIN_PY=/path/to/LLaMA-Factory/src/train.py \
+LLAMAFACTORY_TRAIN_PY=/PATH/TO/LLaMA-Factory/src/train.py \
 DATA_DIR=./data/branch_sft \
 OUTPUT_DIR=./checkpoints/videoprr-qwen35-9b-sft \
 NPROC_PER_NODE=8 \
 bash train_qwen35/scripts/run_sft_qwen35.sh
 ```
 
-**Stage 2 — Joint-GRPO (4×8 GPUs, DeepSpeed ZeRO-2, `G=8`, `lr=2e-6`, `beta=0.04`):**
+#### Stage-2: Joint-GRPO (DeepSpeed ZeRO-2)
 
 Run on each node (`NODE_RANK=0,1,2,3`):
 
 ```bash
 MODEL_PATH=./checkpoints/videoprr-qwen35-9b-sft \
 DATA_PATH=./data/branch_grpo/data_27k_train_RL_joint_branch.json \
-MEDIA_ROOT=/path/to/VideoFeedback2/videos_27k/all_videos \
+MEDIA_ROOT=/PATH/TO/VideoFeedback2/videos_27k/all_videos \
 OUTPUT_DIR=./checkpoints/videoprr-qwen35-9b-grpo \
 NNODES=4 NODE_RANK=0 NPROC_PER_NODE=8 \
 MASTER_ADDR=<MASTER_IP> MASTER_PORT=29500 \
 bash train_qwen35/scripts/run_grpo_qwen35.sh
 ```
 
----
+## 📏 Evaluation
 
-## Evaluation
-
-`eval/evaluate_videoscorebench.py` automatically detects `qwen2_5_vl` vs. `qwen3_5` from `config.json` and runs sharded evaluation on `VideoScore-Bench-v2`:
+`eval/evaluate_videoscorebench.py` automatically detects `qwen2_5_vl` or `qwen3_5` from `config.json` and evaluates all three rubrics across sharded GPUs on **VideoScore-Bench-v2**:
 
 ```bash
 NUM_GPUS=8 bash eval/run_eval.sh \
-  ./checkpoints/videoprr-qwen25-7b-grpo \
-  "/path/to/VideoFeedback2/data_27k_test (VideoScoreBench-v2).json" \
-  /path/to/VideoFeedback2/videos_27k_test \
-  ./outputs/eval_qwen25_grpo \
+  /PATH/TO/YOUR/VIDEOPRR/MODEL \
+  "/PATH/TO/VideoFeedback2/data_27k_test (VideoScoreBench-v2).json" \
+  /PATH/TO/VideoFeedback2/videos_27k_test \
+  ./outputs/eval_videoscorebench \
   42
 ```
 
----
+## ⚡ Shared-Prefix Fan-Out Serving
 
-## Shared-Prefix Fan-Out Serving
+To eliminate redundant visual encoding and multimodal prefill across branches (the shared video–prompt prefix averages 1,242 tokens, or 85.5% of each branch input), we provide **Shared-Prefix Fan-Out Serving** on vLLM (continuous batching with read-only paged KV prefix sharing) as well as HuggingFace-level visual-feature reuse and KV-fork primitives (`serving/hf_fanout/`).
 
-Benchmark continuous-batching Shared-Prefix Fan-Out Serving on vLLM (requires `vllm`):
+<p align="center">
+  <img src="assets/serving_schematic.png" alt="Shared-Prefix Fan-Out Serving Schematic" width="95%">
+</p>
+
+On a single NVIDIA H20 GPU, Shared-Prefix Fan-Out raises VideoPRR throughput at 16 in-flight videos from **1.711** to **2.915 videos/s** (**+70.4%**) and lowers p50 latency from **8.87 s** to **5.15 s** (cutting p50 latency by **4.0×** vs. serial VideoScore2 at matched ~2.2 videos/s throughput).
 
 ```bash
 CONCURRENCY=1,4,8,16,32 bash serving/run_serving_benchmark.sh \
-  ./checkpoints/videoprr-qwen25-7b-grpo \
-  "/path/to/VideoFeedback2/data_27k_test (VideoScoreBench-v2).json" \
-  /path/to/VideoFeedback2/videos_27k_test \
+  /PATH/TO/YOUR/VIDEOPRR/MODEL \
+  "/PATH/TO/VideoFeedback2/data_27k_test (VideoScoreBench-v2).json" \
+  /PATH/TO/VideoFeedback2/videos_27k_test \
   ./outputs/serving_fanout.json
 ```
 
-HuggingFace-level visual feature reuse and shared-prefix KV fork primitives are provided under `serving/hf_fanout/`.
+## ✒️ Citation
 
----
-
-## Citation
-
-If you find this work helpful, please consider citing:
+If you find our work helpful for your research, please consider citing our work:
 
 ```bibtex
 @article{li2026videoprr,
@@ -247,6 +232,11 @@ If you find this work helpful, please consider citing:
 }
 ```
 
-## Acknowledgements
+## 📜 License
 
-This codebase builds upon [VideoScore2](https://github.com/TIGER-AI-Lab/VideoScore), [LLaMA-Factory](https://github.com/hiyouga/LLaMA-Factory), [Video-R1](https://github.com/tulerfeng/Video-R1), [TRL](https://github.com/huggingface/trl), and [vLLM](https://github.com/vllm-project/vllm). We thank the authors for open-sourcing their work.
+- Our code and models are released under the **CC-BY-NC-SA 4.0** License for academic research purposes only. Commercial use is not permitted.
+- Our models are built upon [Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) and [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) under their respective licenses.
+
+## 🙏 Acknowledgement
+
+We sincerely acknowledge and appreciate the open-source contributions that form the foundation of our work: [VideoScore2](https://github.com/TIGER-AI-Lab/VideoScore), [LLaMA-Factory](https://github.com/hiyouga/LLaMA-Factory), [Video-R1](https://github.com/tulerfeng/Video-R1), [TRL](https://github.com/huggingface/trl), and [vLLM](https://github.com/vllm-project/vllm).
