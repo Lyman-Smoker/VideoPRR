@@ -1,0 +1,17 @@
+# Core Python dependencies for VideoPRR Qwen2.5-VL-7B training (Python 3.10)
+# Install PyTorch matching your CUDA version, e.g.:
+#   pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu129
+# And install LLaMA-Factory (for Stage 1 SFT):
+#   pip install llamafactory
+
+torch==2.8.0
+torchvision==0.23.0
+torchaudio==2.8.0
+transformers==4.50.0
+datasets==3.6.0
+accelerate==1.7.0
+peft==0.15.2
+trl==0.9.6
+deepspeed==0.16.9
+qwen-vl-utils[decord]==0.0.14
+opencv-python-headless==4.11.0.86

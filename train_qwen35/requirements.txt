@@ -1,0 +1,20 @@
+# Core Python dependencies for VideoPRR Qwen3.5-9B training (Python 3.11)
+# Install PyTorch matching your CUDA version, e.g.:
+#   pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu129
+# Install LLaMA-Factory with Qwen3.5 support (for Stage 1 FSDP2 SFT).
+# Optional (recommended for fast GatedDeltaNet kernels during Stage 2 GRPO):
+#   pip install fla-core==0.5.2 flash-linear-attention==0.5.2 causal-conv1d==1.7.0
+
+torch==2.8.0
+torchvision==0.23.0
+torchaudio==2.8.0
+transformers==5.5.4
+datasets==4.0.0
+accelerate==1.11.0
+peft==0.18.1
+trl==0.24.0
+torchdata==0.11.0
+deepspeed==0.16.9
+qwen-vl-utils==0.0.14
+av>=10.0.0,<=16.0.0
+opencv-python-headless==4.11.0.86
