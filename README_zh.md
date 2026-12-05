@@ -213,6 +213,10 @@ NUM_GPUS=8 bash eval/run_eval.sh \
 
 在单张 NVIDIA H20 GPU 上，16 并发视频负载下，共享前缀扇出将 VideoPRR 吞吐量从 **1.711** 提升至 **2.915 videos/s**（**+70.4%**），并将 p50 延迟从 **8.87 s** 降至 **5.15 s**；在同等约 2.2 videos/s 吞吐下，相比优化后的串行 VideoScore2 将 p50 延迟降低 **4.0×**。
 
+<p align="center">
+  <img src="assets/serving_throughput.png" alt="推理吞吐量与延迟对比" width="60%">
+</p>
+
 ```bash
 CONCURRENCY=1,4,8,16,32 bash serving/run_serving_benchmark.sh \
   /PATH/TO/YOUR/VIDEOPRR/MODEL \

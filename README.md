@@ -211,6 +211,10 @@ To eliminate redundant visual encoding and multimodal prefill across branches (t
 
 On a single NVIDIA H20 GPU, Shared-Prefix Fan-Out raises VideoPRR throughput at 16 in-flight videos from **1.711** to **2.915 videos/s** (**+70.4%**) and lowers p50 latency from **8.87 s** to **5.15 s** (cutting p50 latency by **4.0×** vs. serial VideoScore2 at matched ~2.2 videos/s throughput).
 
+<p align="center">
+  <img src="assets/serving_throughput.png" alt="Serving Throughput and Latency Comparison" width="60%">
+</p>
+
 ```bash
 CONCURRENCY=1,4,8,16,32 bash serving/run_serving_benchmark.sh \
   /PATH/TO/YOUR/VIDEOPRR/MODEL \
