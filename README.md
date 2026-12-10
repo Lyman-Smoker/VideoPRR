@@ -2,13 +2,16 @@
 
 [English](README.md) | [中文](README_zh.md)
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.12565-b31b1b.svg)](https://arxiv.org/abs/2612.12565)
+
 Yuan-Ming Li<sup>1</sup>, Xinyu Li<sup>1</sup>, Yu-Ming Tang<sup>2</sup>, Zehan Wang<sup>3</sup>, Bowen Ping<sup>4</sup>, Wei-Jin Huang<sup>1</sup>, Kun-Yu Lin<sup>5</sup>, Wei-Shi Zheng<sup>1</sup>
 
 <sup>1</sup>Sun Yat-sen University &nbsp; <sup>2</sup>DeepCybo &nbsp; <sup>3</sup>Zhejiang University &nbsp; <sup>4</sup>Xi'an Jiaotong University &nbsp; <sup>5</sup>Nanyang Technological University
 
-[Paper (arXiv, Coming Soon)](#) | [Models (Coming Soon)](#-model-zoo)
+[Paper (arXiv)](https://arxiv.org/abs/2612.12565) | [Models (Coming Soon)](#-model-zoo)
 
 ## 📢 News
+- [2026/12/10] Our paper is now available on [arXiv](https://arxiv.org/abs/2612.12565)!
 - [2026/12/04] We release the core training, evaluation, and Shared-Prefix Fan-Out Serving codebase for **VideoPRR** (supporting both **Qwen2.5-VL-7B** and **Qwen3.5-9B**).
 - [Coming Soon] Pretrained checkpoints for **VideoPRR (7B)** and **VideoPRR (9B)** will be released on HuggingFace.
 
@@ -231,7 +234,7 @@ If you find our work helpful for your research, please consider citing our work:
 @article{li2026videoprr,
   title={Revisiting the Necessity of Serial Rubric Evaluation for Generative Video Reward Models},
   author={Li, Yuan-Ming and Li, Xinyu and Tang, Yu-Ming and Wang, Zehan and Ping, Bowen and Huang, Wei-Jin and Lin, Kun-Yu and Zheng, Wei-Shi},
-  journal={arXiv preprint},
+  journal={arXiv preprint arXiv:2612.12565},
   year={2026}
 }
 ```

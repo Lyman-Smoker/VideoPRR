@@ -2,15 +2,18 @@
 
 [English](README.md) | [中文](README_zh.md)
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.12565-b31b1b.svg)](https://arxiv.org/abs/2612.12565)
+
 **论文标题：** Revisiting the Necessity of Serial Rubric Evaluation for Generative Video Reward Models
 
 Yuan-Ming Li<sup>1</sup>, Xinyu Li<sup>1</sup>, Yu-Ming Tang<sup>2</sup>, Zehan Wang<sup>3</sup>, Bowen Ping<sup>4</sup>, Wei-Jin Huang<sup>1</sup>, Kun-Yu Lin<sup>5</sup>, Wei-Shi Zheng<sup>1</sup>
 
 <sup>1</sup>中山大学 &nbsp; <sup>2</sup>DeepCybo &nbsp; <sup>3</sup>浙江大学 &nbsp; <sup>4</sup>西安交通大学 &nbsp; <sup>5</sup>南洋理工大学
 
-[论文链接 (arXiv, Coming Soon)](#) | [模型权重 (Coming Soon)](#-模型库model-zoo)
+[论文链接 (arXiv)](https://arxiv.org/abs/2612.12565) | [模型权重 (Coming Soon)](#-模型库model-zoo)
 
 ## 📢 最新动态（News）
+- [2026/12/10] 论文已发布至 [arXiv](https://arxiv.org/abs/2612.12565)！
 - [2026/12/04] 发布 **VideoPRR** 核心训练、评测与共享前缀扇出推理代码库（同时支持 **Qwen2.5-VL-7B** 与 **Qwen3.5-9B**）。
 - [Coming Soon] **VideoPRR (7B)** 与 **VideoPRR (9B)** 预训练权重即将上传至 HuggingFace。
 
@@ -233,7 +236,7 @@ CONCURRENCY=1,4,8,16,32 bash serving/run_serving_benchmark.sh \
 @article{li2026videoprr,
   title={Revisiting the Necessity of Serial Rubric Evaluation for Generative Video Reward Models},
   author={Li, Yuan-Ming and Li, Xinyu and Tang, Yu-Ming and Wang, Zehan and Ping, Bowen and Huang, Wei-Jin and Lin, Kun-Yu and Zheng, Wei-Shi},
-  journal={arXiv preprint},
+  journal={arXiv preprint arXiv:2612.12565},
   year={2026}
 }
 ```
