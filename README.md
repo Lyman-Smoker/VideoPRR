@@ -3,17 +3,18 @@
 [English](README.md) | [中文](README_zh.md)
 
 [![arXiv](https://img.shields.io/badge/arXiv-2612.12565-b31b1b.svg)](https://arxiv.org/abs/2612.12565)
+[![HuggingFace](https://img.shields.io/badge/%F0%9F%A4%97%20HuggingFace-Lymann%2FVideoPRR-yellow)](https://huggingface.co/Lymann/VideoPRR)
 
 Yuan-Ming Li<sup>1</sup>, Xinyu Li<sup>1</sup>, Yu-Ming Tang<sup>2</sup>, Zehan Wang<sup>3</sup>, Bowen Ping<sup>4</sup>, Wei-Jin Huang<sup>1</sup>, Kun-Yu Lin<sup>5</sup>, Wei-Shi Zheng<sup>1</sup>
 
 <sup>1</sup>Sun Yat-sen University &nbsp; <sup>2</sup>DeepCybo &nbsp; <sup>3</sup>Zhejiang University &nbsp; <sup>4</sup>Xi'an Jiaotong University &nbsp; <sup>5</sup>Nanyang Technological University
 
-[Paper (arXiv)](https://arxiv.org/abs/2612.12565) | [Models (Coming Soon)](#-model-zoo)
+[Paper (arXiv)](https://arxiv.org/abs/2612.12565) | [Models (HuggingFace)](https://huggingface.co/Lymann/VideoPRR)
 
 ## 📢 News
+- [2026/12/10] Pretrained checkpoints for **VideoPRR (7B)** and **VideoPRR (9B)** (Stage-1 SFT & Stage-2 GRPO) are now released on [🤗 HuggingFace](https://huggingface.co/Lymann/VideoPRR)!
 - [2026/12/10] Our paper is now available on [arXiv](https://arxiv.org/abs/2612.12565)!
 - [2026/12/04] We release the core training, evaluation, and Shared-Prefix Fan-Out Serving codebase for **VideoPRR** (supporting both **Qwen2.5-VL-7B** and **Qwen3.5-9B**).
-- [Coming Soon] Pretrained checkpoints for **VideoPRR (7B)** and **VideoPRR (9B)** will be released on HuggingFace.
 
 ## 👀 Overview
 
@@ -31,11 +32,19 @@ VideoPRR is trained via **Rubric-Isolated SFT (Stage-1)** and **Joint Group-Rela
 
 ## 🏠 Model Zoo
 
+All checkpoints are hosted at [🤗 Lymann/VideoPRR](https://huggingface.co/Lymann/VideoPRR):
+
 | Stage | Qwen2.5-VL-7B | Qwen3.5-9B |
 |---|---|---|
 | Base Model | [🤗 Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) | [🤗 Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) |
-| Stage-1 (`VideoPRR-SFT`) | 🤗 HuggingFace Link (Coming Soon) | 🤗 HuggingFace Link (Coming Soon) |
-| Stage-2 (`VideoPRR-GRPO`) | 🤗 HuggingFace Link (Coming Soon) | 🤗 HuggingFace Link (Coming Soon) |
+| Stage-1 (`VideoPRR-SFT`) | [🤗 VideoPRR-7B-SFT](https://huggingface.co/Lymann/VideoPRR/tree/main/VideoPRR-7B-SFT) | [🤗 VideoPRR-9B-SFT](https://huggingface.co/Lymann/VideoPRR/tree/main/VideoPRR-9B-SFT) |
+| Stage-2 (`VideoPRR-GRPO`) | [🤗 VideoPRR-7B-GRPO](https://huggingface.co/Lymann/VideoPRR/tree/main/VideoPRR-7B-GRPO) | [🤗 VideoPRR-9B-GRPO](https://huggingface.co/Lymann/VideoPRR/tree/main/VideoPRR-9B-GRPO) |
+
+To download a specific checkpoint subfolder (e.g., `VideoPRR-9B-GRPO`):
+
+```bash
+hf download Lymann/VideoPRR --include "VideoPRR-9B-GRPO/*" --local-dir ./checkpoints
+```
 
 ## 🏆 Main Results
 

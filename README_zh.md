@@ -3,6 +3,7 @@
 [English](README.md) | [中文](README_zh.md)
 
 [![arXiv](https://img.shields.io/badge/arXiv-2612.12565-b31b1b.svg)](https://arxiv.org/abs/2612.12565)
+[![HuggingFace](https://img.shields.io/badge/%F0%9F%A4%97%20HuggingFace-Lymann%2FVideoPRR-yellow)](https://huggingface.co/Lymann/VideoPRR)
 
 **论文标题：** Revisiting the Necessity of Serial Rubric Evaluation for Generative Video Reward Models
 
@@ -10,12 +11,12 @@ Yuan-Ming Li<sup>1</sup>, Xinyu Li<sup>1</sup>, Yu-Ming Tang<sup>2</sup>, Zehan 
 
 <sup>1</sup>中山大学 &nbsp; <sup>2</sup>DeepCybo &nbsp; <sup>3</sup>浙江大学 &nbsp; <sup>4</sup>西安交通大学 &nbsp; <sup>5</sup>南洋理工大学
 
-[论文链接 (arXiv)](https://arxiv.org/abs/2612.12565) | [模型权重 (Coming Soon)](#-模型库model-zoo)
+[论文链接 (arXiv)](https://arxiv.org/abs/2612.12565) | [模型权重 (HuggingFace)](https://huggingface.co/Lymann/VideoPRR)
 
 ## 📢 最新动态（News）
+- [2026/12/10] **VideoPRR (7B)** 与 **VideoPRR (9B)** 预训练权重（Stage-1 SFT 与 Stage-2 GRPO）已上传至 [🤗 HuggingFace](https://huggingface.co/Lymann/VideoPRR)！
 - [2026/12/10] 论文已发布至 [arXiv](https://arxiv.org/abs/2612.12565)！
 - [2026/12/04] 发布 **VideoPRR** 核心训练、评测与共享前缀扇出推理代码库（同时支持 **Qwen2.5-VL-7B** 与 **Qwen3.5-9B**）。
-- [Coming Soon] **VideoPRR (7B)** 与 **VideoPRR (9B)** 预训练权重即将上传至 HuggingFace。
 
 ## 👀 概述（Overview）
 
@@ -33,11 +34,19 @@ VideoPRR 采用**维度隔离监督微调（Stage-1）**与**联合组相对策�
 
 ## 🏠 模型库（Model Zoo）
 
+所有权重已托管至 [🤗 Lymann/VideoPRR](https://huggingface.co/Lymann/VideoPRR)：
+
 | 训练阶段 | Qwen2.5-VL-7B | Qwen3.5-9B |
 |---|---|---|
 | 基座模型（Base Model） | [🤗 Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) | [🤗 Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B) |
-| Stage-1 (`VideoPRR-SFT`) | 🤗 HuggingFace 链接（Coming Soon） | 🤗 HuggingFace 链接（Coming Soon） |
-| Stage-2 (`VideoPRR-GRPO`) | 🤗 HuggingFace 链接（Coming Soon） | 🤗 HuggingFace 链接（Coming Soon） |
+| Stage-1 (`VideoPRR-SFT`) | [🤗 VideoPRR-7B-SFT](https://huggingface.co/Lymann/VideoPRR/tree/main/VideoPRR-7B-SFT) | [🤗 VideoPRR-9B-SFT](https://huggingface.co/Lymann/VideoPRR/tree/main/VideoPRR-9B-SFT) |
+| Stage-2 (`VideoPRR-GRPO`) | [🤗 VideoPRR-7B-GRPO](https://huggingface.co/Lymann/VideoPRR/tree/main/VideoPRR-7B-GRPO) | [🤗 VideoPRR-9B-GRPO](https://huggingface.co/Lymann/VideoPRR/tree/main/VideoPRR-9B-GRPO) |
+
+按需下载单个权重子目录（以 `VideoPRR-9B-GRPO` 为例）：
+
+```bash
+hf download Lymann/VideoPRR --include "VideoPRR-9B-GRPO/*" --local-dir ./checkpoints
+```
 
 ## 🏆 主要实验结果（Main Results）
 
